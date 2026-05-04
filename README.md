@@ -70,6 +70,18 @@ Compose charge d’abord **`.env.development.example`** (versionné), puis **`.e
 docker compose -f docker-compose.dev.yml up --build
 ```
 
+#### Port Postgres déjà utilisé (erreur “Bind for 0.0.0.0:5432 failed”)
+
+Si un autre Postgres tourne déjà sur ta machine (local ou Docker), change le port **exposé côté host** via `POSTGRES_PORT` (le port interne reste `5432`).
+
+```bash
+# Exemple : expose Postgres sur localhost:5436 au lieu de 5432
+export POSTGRES_PORT=5436
+docker compose -f docker-compose.dev.yml up --build
+```
+
+Tu peux aussi mettre `POSTGRES_PORT=5436` dans `.env.development` (ou `.env` si tu l’utilises).
+
 **Équivalent npm** (préparation une fois : `npm run setup:docker`) :
 
 ```bash
@@ -80,10 +92,10 @@ npm run dev:docker     # Postgres + migrations + API (voir script/dev.sh)
 L’API écoute sur `http://localhost:3001` (ou `APP_PORT` si tu l’exportes).  
 `DATABASE_URL` est **définie par Compose** pour pointer vers le service `postgres` (hostname interne : `postgres`, port `5432`).
 
-### Migrations Drizzle (depuis ta machine, Postgres exposé en 5432)
+### Migrations Drizzle (depuis ta machine, Postgres exposé côté host)
 
 ```bash
-export DATABASE_URL=postgresql://acquisitions:acquisitions_dev@localhost:5432/acquisitions
+export DATABASE_URL=postgresql://acquisitions:acquisitions_dev@localhost:${POSTGRES_PORT:-5432}/acquisitions
 npm run db:migrate
 ```
 

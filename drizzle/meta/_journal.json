@@ -15,6 +15,13 @@
       "when": 1777834500735,
       "tag": "0001_petite_gamora",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1785882000000,
+      "tag": "0002_misty_phone_number",
+      "breakpoints": true
     }
   ]
 }

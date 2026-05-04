@@ -64,6 +64,9 @@ export const store = async (req, res) => {
     if (e.message === 'User with this email already exists') {
       return res.status(409).json({ error: e.message });
     }
+    if (e.message === 'User with this phone number already exists') {
+      return res.status(409).json({ error: e.message });
+    }
     logger.error('Error creating user', e);
     return res.status(500).json({ error: 'Something went wrong' });
   }
@@ -93,6 +96,9 @@ export const update = async (req, res) => {
       return res.status(200).json({ message: 'User updated', user });
     } catch (e) {
       if (e.message === 'User with this email already exists') {
+        return res.status(409).json({ error: e.message });
+      }
+      if (e.message === 'User with this phone number already exists') {
         return res.status(409).json({ error: e.message });
       }
       throw e;

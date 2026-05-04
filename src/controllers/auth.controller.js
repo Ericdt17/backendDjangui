@@ -13,9 +13,9 @@ export const signup = async (req, res) => {
         error: 'Validation Failed',
         details: formatValidationError(validationResult.error) });
     }
-    const { name, email, password, role } = validationResult.data;
+    const { name, email, phoneNumber, password, role } = validationResult.data;
 
-    const user = await createUser({ name, email, password, role });
+    const user = await createUser({ name, email, phoneNumber, password, role });
 
     const token = jwttoken.sign({ id: user.id, email: user.email, role: user.role });
     cookies.set (res, 'token', token);
@@ -24,7 +24,12 @@ export const signup = async (req, res) => {
     return res.status(201).json({ 
       message: 'User registered successfully',
       user: { 
-        id: user.id, name: user.name, email: user.email, role: user.role } });
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phoneNumber: user.phoneNumber,
+        role: user.role,
+      } });
   } catch (e) {
     logger.error('Error signing up user', e);
     if (e.message === 'User with this email already exists') {
@@ -44,9 +49,9 @@ export const signin = async (req, res) => {
         details: formatValidationError(validationResult.error),
       });
     }
-    const { email, password } = validationResult.data;
+    const { email, phoneNumber, password } = validationResult.data;
 
-    const user = await authenticateUser({ email, password });
+    const user = await authenticateUser({ email, phoneNumber, password });
     if (!user) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
@@ -54,10 +59,10 @@ export const signin = async (req, res) => {
     const token = jwttoken.sign({ id: user.id, email: user.email, role: user.role });
     cookies.set(res, 'token', token);
 
-    logger.info(`User signed in successfully: ${email}`);
+    logger.info(`User signed in successfully: ${email ?? phoneNumber}`);
     return res.status(200).json({
       message: 'Signed in successfully',
-      user: { id: user.id, name: user.name, email: user.email, role: user.role },
+      user: { id: user.id, name: user.name, email: user.email, phoneNumber: user.phoneNumber, role: user.role },
     });
   } catch (e) {
     logger.error('Error signing in user', e);

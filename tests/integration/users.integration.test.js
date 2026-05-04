@@ -24,6 +24,7 @@ describeUsers(`API ${API_BASE_PATH}/users (integration)`, () => {
       .send({
         name: 'IT Admin',
         email: adminEmail,
+        phoneNumber: '+15550000001',
         password,
         role: 'user',
       })
@@ -32,7 +33,10 @@ describeUsers(`API ${API_BASE_PATH}/users (integration)`, () => {
     await db.update(users).set({ role: ROLE_ADMIN }).where(eq(users.email, adminEmail));
 
     agent = request.agent(app);
-    await agent.post(`${API_BASE_PATH}/auth/signin`).send({ email: adminEmail, password }).expect(200);
+    await agent
+      .post(`${API_BASE_PATH}/auth/signin`)
+      .send({ phoneNumber: '+15550000001', password })
+      .expect(200);
   });
 
   afterAll(async () => {
@@ -56,6 +60,7 @@ describeUsers(`API ${API_BASE_PATH}/users (integration)`, () => {
       .send({
         name: 'IT Member',
         email: memberEmail,
+        phoneNumber: '+15550000002',
         password,
         role: 'user',
       })

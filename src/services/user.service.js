@@ -8,6 +8,7 @@ const publicFields = {
   id: users.id,
   name: users.name,
   email: users.email,
+  phoneNumber: users.phoneNumber,
   role: users.role,
   created_at: users.created_at,
   updated_at: users.updated_at,
@@ -22,7 +23,7 @@ export const getUserById = async (id) => {
   return row ?? null;
 };
 
-export const updateUser = async (id, { name, email, password, role }) => {
+export const updateUser = async (id, { name, email, phoneNumber, password, role }) => {
   if (email) {
     const [other] = await db
       .select({ id: users.id })
@@ -34,9 +35,21 @@ export const updateUser = async (id, { name, email, password, role }) => {
     }
   }
 
+  if (phoneNumber) {
+    const [other] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.phoneNumber, phoneNumber), ne(users.id, id)))
+      .limit(1);
+    if (other) {
+      throw new Error('User with this phone number already exists');
+    }
+  }
+
   const patch = {};
   if (name !== undefined) patch.name = name;
   if (email !== undefined) patch.email = email;
+  if (phoneNumber !== undefined) patch.phoneNumber = phoneNumber;
   if (role !== undefined) patch.role = role;
   if (password !== undefined) patch.password = await hashPassword(password);
   patch.updated_at = new Date();
